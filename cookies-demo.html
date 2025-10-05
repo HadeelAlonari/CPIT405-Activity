@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Cookie Demo — Username / Background / Lang</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; padding: 2rem; }
+    h1 { font-size: 1.4rem; margin-bottom: 0.5rem; }
+    .card { border: 1px solid #ddd; border-radius: 12px; padding: 1rem 1.2rem; max-width: 680px; }
+    .muted { color: #555; }
+    code { background: #f6f6f6; padding: .15rem .35rem; border-radius: 6px; }
+    p { line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <h1>Cookie Demo</h1>
+  <div class="card">
+    <p class="muted">
+      This page sets three cookies on load:
+      <br>• <code>Username</code> — session cookie (no expiry set)
+      <br>• <code>Background</code> — expires in 2 days using <code>max-age</code>
+      <br>• <code>Lang</code> — expires in 2 days using <code>expires</code>
+    </p>
+
+    <p id="cookieDisplay"><em>Loading cookies...</em></p>
+  </div>
+
+  <script>
+    // Utility to set a cookie
+    function setCookie(name, value, options = {}) {
+      let cookieStr = encodeURIComponent(name) + "=" + encodeURIComponent(value);
+
+      if (options.maxAge) {
+        cookieStr += "; max-age=" + options.maxAge; // in seconds
+      }
+      if (options.expires instanceof Date) {
+        cookieStr += "; expires=" + options.expires.toUTCString();
+      }
+      cookieStr += "; path=/";
+      document.cookie = cookieStr;
+    }
+
+    // Utility to read all cookies into an object
+    function getCookies() {
+      const out = {};
+      const raw = document.cookie;
+      if (!raw) return out;
+      raw.split(";").forEach(pair => {
+        const [k, v] = pair.split("=");
+        if (k) {
+          const key = decodeURIComponent(k.trim());
+          const val = v ? decodeURIComponent(v.trim()) : "";
+          out[key] = val;
+        }
+      });
+      return out;
+    }
+
+    // On load: set the required cookies, then display them in <p>
+    document.addEventListener("DOMContentLoaded", () => {
+      const TWO_DAYS_SECONDS = 2 * 24 * 60 * 60;
+      const twoDaysFromNow = new Date(Date.now() + TWO_DAYS_SECONDS * 1000);
+
+      // 1) Username — session cookie (no expiry)
+      setCookie("Username", "Hadeel");
+
+      // 2) Background — expires after 2 days using max-age
+      setCookie("Background", "light", { maxAge: TWO_DAYS_SECONDS });
+
+      // 3) Lang — expires after 2 days using expires
+      setCookie("Lang", "en", { expires: twoDaysFromNow });
+
+      // Display cookies
+      const cookies = getCookies();
+      const p = document.getElementById("cookieDisplay");
+      if (Object.keys(cookies).length === 0) {
+        p.textContent = "No cookies found.";
+        return;
+      }
+      const lines = Object.entries(cookies).map(([k, v]) => `${k} = ${v}`);
+      p.innerHTML = "<strong>Current cookies:</strong><br>" + lines.join("<br>");
+    });
+  </script>
+</body>
+</html>
